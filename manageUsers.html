@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Manage Users</title>
+        <script src="source.js"></script>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body onload="loadAdmins(); loadUsers()">
+        <!-- header thing maybe -->
+        <header>
+            <h1>[name idk]</h1>
+            <p>idk</p>
+            <nav>
+                <a onclick="sendReq('home')">Home</a>
+                <a onclick="sendReq('games')">Games</a>
+                <a onclick="sendReq('review')">Write a Review</a>
+                <!-- dropdown menu effect to group admin pages -->
+                <div class="dropdown">
+                    <a href="#">Manage Tools ▾</a>
+                    <ul class="dropdown-menu">
+                        <li><a onclick="sendReq('adminGames')">Manage Games</a></li>
+                        <li><a onclick="sendReq('adminReviews')">Manage Reviews</a></li>
+                        <li><a onclick="sendReq('adminUsers')">Manage Users</a></li>
+                    </ul>
+                </div>
+                <a href= "/" onclick="logout()">Log Out</a>
+            </nav>
+        </header>
+        
+        <main>
+            <h1>Manage Users</h1>
+            <p>Restrict users' accounts or unrestrict them if you wanna be nice.</p>
+            <!-- List of admin users but can't like restrict each other -->
+            <h2>Admins</h2>
+            <div id="adminList"></div>
+            <h2>Users</h2>
+            <!-- list of the users that admins can like restrict -->
+            <div id="userList"></div>
+        </main>
+    </body>
+</html>

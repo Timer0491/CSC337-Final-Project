@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Write a Review</title>
+        <script src="source.js"></script>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body onload="reviewGames()">
+        <!-- header thing maybe -->
+        <header>
+            <h1>[name idk]</h1>
+            <p>idk</p>
+            <nav>
+                <a onclick="sendReq('home')">Home</a>
+                <a onclick="sendReq('games')">Games</a>
+                <a onclick="sendReq('review')">Write a Review</a>
+                <!-- dropdown menu effect to group admin pages -->
+                <div class="dropdown">
+                    <a href="#">Manage Tools ▾</a>
+                    <ul class="dropdown-menu">
+                        <li><a onclick="sendReq('adminGames')">Manage Games</a></li>
+                        <li><a onclick="sendReq('adminReviews')">Manage Reviews</a></li>
+                        <li><a onclick="sendReq('adminUsers')">Manage Users</a></li>
+                    </ul>
+                </div>
+                <a href= "/" onclick="logout()">Log Out</a>
+            </nav>
+        </header>
+        
+        <main>
+            <h1>Write a Review</h1>
+            <p>Already reviewed this game? Submitting again will update your review.</p>
+
+            <div class="authForm writeReviewPanel">
+                <h2>Submit a Review</h2>
+                <form>
+                    <label for="gameSelected">Game:</label>
+                    <select id="gameSelected" class="button">
+                        <option value="">Select a Game</option>
+                    </select>
+                    <br>
+                    <label for="rating">Rating:</label>
+                    <br>
+                    <input type="radio" id="rating1" name="rating" value="1">
+                    <label for="rating1">1 Star</label>
+                    <br>
+                    <input type="radio" id="rating2" name="rating" value="2">
+                    <label for="rating2">2 Stars</label>
+                    <br>
+                    <input type="radio" id="rating3" name="rating" value="3">
+                    <label for="rating3">3 Stars</label>
+                    <br>
+                    <input type="radio" id="rating4" name="rating" value="4">
+                    <label for="rating4">4 Stars</label>
+                    <br>
+                    <input type="radio" id="rating5" name="rating" value="5">
+                    <label for="rating5">5 Stars</label>
+                    <br>
+                    <label for="review">Review:</label>
+                    <br>
+                    <textarea id="review" rows="5" cols="40"></textarea>
+                    <br>
+                    <button onclick="submitReview()" class="button">Submit Review</button>
+                </form>
+            </div>
+        </main>
+    </body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Home</title>
+        <script src="source.js"></script>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body onload="loadUserProfile(); loadUserReviews()">
+        <!-- header thing maybe -->
+        <header>
+            <h1>[name idk]</h1>
+            <p>idk</p>
+            <nav>
+                <a onclick="sendReq('home')">Home</a>
+                <a onclick="sendReq('games')">Games</a>
+                <a onclick="sendReq('review')">Write a Review</a>
+                <a href="/" onclick="logout()">Log Out</a>
+            </nav>
+        </header>
+        
+        <main>
+            <!-- Some welcome message idk -->
+            <h1>Welcome, <span id="username"></span>!</h1>
+            <p id="userRestricted" style="display: none;">Erm your account was restricted so you can't post or edit your reviews, do better</p>
+            <p>Reviews written: <span id="userReviewCount"></span></p>
+            <h2>My Reviews</h2>
+            <div id="userReviews"></div>
+        </main>
+    </body>
+</html>

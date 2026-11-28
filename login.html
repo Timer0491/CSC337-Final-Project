@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Login</title>
+        <script src="source.js"></script>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <!-- header thing maybe -->
+        <header>
+            <h1>[name idk]</h1>
+            <p>idk</p>
+        </header>
+
+        <main class="authContent">
+            <div class="authIntro">
+                <h1>Welcome to [idk name]!</h1>
+                <p>Browse games and share what you think of them.</p>
+                <ul class="featureList">
+                    <li>Browse our library of games.</li>
+                    <li>See what other players said about different games.</li>
+                    <li>Write your own reviews about games you've played.</li>
+                </ul>
+            </div>
+
+            <div class="authPanel">
+                <div class="authForm">
+                    <h2>Log In</h2>
+                    <form action="userLoggedIn" method="POST">
+                        <label for="username">Username:</label>
+                        <input type="text" id="username" name="username" class="typingInput">
+                        <br>
+                        <label for="password">Password:</label>
+                        <input type="password" id="password" name="password" class="typingInput">
+                        <br>
+                        <input type="submit" value="Log In" onclick="storeUser()" class="button">
+                    </form>
+                </div>
+                <p class="extraText">&#x1F6C8; Don't have an account? <a href="/createUser">Create an account here.</a></p>
+            </div>
+        </main>
+    </body>
+</html>

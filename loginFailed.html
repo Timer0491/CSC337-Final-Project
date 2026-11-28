@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Login Failed</title>
+        <link rel="stylesheet" href="style.css">
+        <!-- remove stored user from login -->
+        <script>
+            window.localStorage.removeItem("username");
+        </script>
+    </head>
+    <body>
+        <!-- header thing maybe -->
+        <header>
+            <h1>[name idk]</h1>
+            <p>idk</p>
+        </header>
+
+        <main>
+            <h1>Login Failed</h1>
+            <p style="color: red;">Failed login attempt.</p>
+            <a href="/">Try again.</a>
+        </main>
+    </body>
+</html>

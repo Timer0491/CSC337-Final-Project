@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Create Account</title>
+        <script src="source.js"></script>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <!-- header thing maybe -->
+        <header>
+            <h1>[name idk]</h1>
+            <p>idk</p>
+        </header>
+
+        <main class="authContent">
+            <div class="authIntro">
+                <h1>Join [idk name]!</h1>
+                <p>Create an account to start browsing and reviewing games.</p>
+                <ul class="featureList">
+                    <li>Rate games from 1 to 5.</li>
+                    <li>Write reviews for other players.</li>
+                    <li>Keep track of all your reviews for games in one place.</li>
+                </ul>
+            </div>
+
+            <div class="authPanel">
+                <div class="authForm">
+                    <h2>Create Account</h2>
+                    <form action="userCreated" method="POST">
+                        <label for="username">Username:</label>
+                        <input type="text" id="username" name="username" class="typingInput">
+                        <br>
+                        <label for="password">Password:</label>
+                        <input type="password" id="password" name="password" class="typingInput">
+                        <br>
+                        <label for="role">Account type:</label>
+                        <input type="radio" id="userRole" name="role" value="user">
+                        <label for="userRole">User</label>
+                        <input type="radio" id="adminRole" name="role" value="admin">
+                        <label for="adminRole">Admin</label>
+                        <br>
+                        <input type="submit" value="Create Account" class="button">
+                    </form>
+                </div>
+                <p class="extraText">&#x1F6C8; Already have an account? <a href="/">Log in here.</a></p>
+            </div>
+        </main>
+    </body>
+</html>

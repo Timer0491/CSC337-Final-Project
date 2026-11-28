@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Game Library</title>
+        <script src="source.js"></script>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body onload="loadGames()">
+        <!-- header thing maybe -->
+        <header>
+            <h1>[name idk]</h1>
+            <p>idk</p>
+            <nav>
+                <a onclick="sendReq('home')">Home</a>
+                <a onclick="sendReq('games')">Games</a>
+                <a onclick="sendReq('review')">Write a Review</a>
+                <a href="/" onclick="logout()">Log Out</a>
+            </nav>
+        </header>
+        
+        <main>
+            <h1>Game Library</h1>
+            <p>Click a game to see its reviews.</p>
+            <div id="gameList"></div>
+        </main>
+    </body>
+</html>

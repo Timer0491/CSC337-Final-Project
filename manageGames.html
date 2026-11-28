@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Manage Games</title>
+        <script src="source.js"></script>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body onload="loadManageGames()">
+        <!-- header thing maybe -->
+        <header>
+            <h1>[name idk]</h1>
+            <p>idk</p>
+            <nav>
+                <a onclick="sendReq('home')">Home</a>
+                <a onclick="sendReq('games')">Games</a>
+                <a onclick="sendReq('review')">Write a Review</a>
+                <!-- dropdown menu effect to group admin pages -->
+                <div class="dropdown">
+                    <a href="#">Manage Tools ▾</a>
+                    <ul class="dropdown-menu">
+                        <li><a onclick="sendReq('adminGames')">Manage Games</a></li>
+                        <li><a onclick="sendReq('adminReviews')">Manage Reviews</a></li>
+                        <li><a onclick="sendReq('adminUsers')">Manage Users</a></li>
+                    </ul>
+                </div>
+                <a href= "/" onclick="logout()">Log Out</a>
+            </nav>
+        </header>
+        
+        <main>
+            <h1>Manage Games</h1>
+            <div class="authForm manageGamesPanel">
+                <h2>Add a Game</h2>
+                <form>
+                    <label for="title">Title:</label>
+                    <input type="text" id="title" class="typingInput">
+                    <br>
+                    <label for="genre">Genre:</label>
+                    <input type="text" id="genre" class="typingInput">
+                    <br>
+                    <label for="description">Description:</label>
+                    <br>
+                    <textarea id="description" rows="4" cols="40"></textarea>
+                    <br>
+                    <button onclick="addGame()" class="button">Add Game</button>
+                </form>
+            </div>
+            <h2>All Games</h2>
+            <div id="gameList"></div>
+        </main>
+    </body>
+</html>

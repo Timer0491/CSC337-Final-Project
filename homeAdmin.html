@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Home</title>
+        <script src="source.js"></script>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body onload="loadUserProfile(); loadUserReviews()">
+        <!-- header thing maybe -->
+        <header>
+            <h1>[name idk]</h1>
+            <p>idk</p>
+            <nav>
+                <a onclick="sendReq('home')">Home</a>
+                <a onclick="sendReq('games')">Games</a>
+                <a onclick="sendReq('review')">Write a Review</a>
+                <!-- dropdown menu effect to group admin pages -->
+                <div class="dropdown">
+                    <a href="#">Manage Tools ▾</a>
+                    <ul class="dropdown-menu">
+                        <li><a onclick="sendReq('adminGames')">Manage Games</a></li>
+                        <li><a onclick="sendReq('adminReviews')">Manage Reviews</a></li>
+                        <li><a onclick="sendReq('adminUsers')">Manage Users</a></li>
+                    </ul>
+                </div>
+                <a href= "/" onclick="logout()">Log Out</a>
+            </nav>
+        </header>
+        
+        <main>
+            <!-- Some welcome message idk -->
+            <h1>Welcome, <span id="username"></span>!</h1>
+            <p>Reviews written: <span id="userReviewCount"></span></p>
+            <h2>My Reviews</h2>
+            <div id="userReviews"></div>
+        </main>
+    </body>
+</html>
