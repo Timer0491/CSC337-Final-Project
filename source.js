@@ -318,6 +318,7 @@ function addGame() {
     sendReqData("addGame", game);
 }
 
+
 // add all of the games to the select
 function reviewGames() {
     // dooo
@@ -357,5 +358,4 @@ function loadUsers() {
 function toggleRestrictUser(i) {
     // doooo
 }
-
 
