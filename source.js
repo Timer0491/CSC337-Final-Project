@@ -1,12 +1,15 @@
 // save the username when logged in
 function storeUser() {
     var username = document.getElementById("username").value;
+    var password = document.getElementById("password").value;
     window.localStorage.setItem("username", username);
+    window.localStorage.setItem("password", password);
 }
 
 // Logout so session is gone
 function logout() {
     window.localStorage.removeItem("username");
+    window.localStorage.removeItem("password");
 }
 
 // send req give the username and show page it gives

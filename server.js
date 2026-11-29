@@ -4,15 +4,60 @@ var crypto = require("crypto"); //Thank you Tiffany Or Elle, whoever made this -
 var {MongoClient} = require("mongodb");
 var app = express();
 
-// send the login page
-app.get("/", (req, res) => {
-    loadDatabase();
-    res.sendFile(path.join(__dirname, "login.html"))
+app.use(express.urlencoded({extended: true}));
+app.use(express.json());
+
+//////////////////////Get Methods Below
+app.get("/", (req, res) =>{
+    res.sendFile(path.join(__dirname, "login.html"));
 });
 
-// send the login page
 app.get("/createUser", (req, res) => {
-    res.sendFile(path.join(__dirname, "createUser.html"))
+    res.sendFile(path.join(__dirname, "createUser.html"));
+});
+
+// send the source code
+app.get("/source.js", (req, res) => {
+    res.sendFile(path.join(__dirname, "source.js"))
+});
+
+// send the css
+app.get("/style.css", (req, res) => {
+    res.sendFile(path.join(__dirname, "style.css"))
+});
+
+//////////////////////Post Methods Below
+// send the login page via POST-----------This took so long to debug -_-
+app.post("/", async (req, res) => { // Checks if username and password matches
+    var {username, password} = req.body || {};
+    var user = await findPromise('Users', {username: username});
+
+    if(!user || !verifyPassword(password, user.password)){
+        return res.sendFile(path.join(__dirname, "loginFailed.html"));
+    }
+
+    res.sendFile(path.join(__dirname, "home.html"));
+});
+
+// send the createUser via POST-----------This took so long to debug -_-
+app.post("/createUser", async (req, res) => { //stores the username and password into the database
+    var {username, password, role} = req.body || {};
+    var newUser = [{
+        username: username,
+        password: hashPassword(password),   //Stored as a "salt:hash"
+        account: role,
+        restricted: false
+    }];
+    if(username !== '' && password !== '' && role !== ''){
+        var inserted = await insertPromiseMany('Users', newUser);
+    } else {
+        return res.sendFile(path.join(__dirname, "createUserEmpty.html"));
+    }
+    if(inserted === 0){
+        return res.sendFile(path.join(__dirname, "createUserTaken.html"))
+    }
+
+    res.sendFile(path.join(__dirname, "userCreated.html"))
 });
 
 // send usercreated
@@ -40,16 +85,6 @@ app.post("/submitReview", (req, res) => {
     res.sendFile(path.join(__dirname, "submitReview.html"))
 });
 
-// send the source code
-app.get("/source.js", (req, res) => {
-    res.sendFile(path.join(__dirname, "source.js"))
-});
-
-// send the css
-app.get("/style.css", (req, res) => {
-    res.sendFile(path.join(__dirname, "style.css"))
-});
-
 // game's average rating for display
 function averageRating(game, reviewList) {
     var totalRating = 0;
@@ -70,25 +105,20 @@ function averageRating(game, reviewList) {
     }
 }
 
-/*
+/* ===================
     Database Code
-*/
-// Main DB function
-function loadDatabase(){
-    createCollectionPromise();
-}
+*/ 
 
-///////// Database Helper Functions
-// Initial Function that starts the DB with 3 collections
+// Initial Function that starts the DB with 3 collections and some data 
 async function createCollectionPromise(){
     var client = new MongoClient('mongodb://127.0.0.1:27017/') // Change for future reference
     try{
         await client.connect()
         console.log('Connected to MongoDB');
-        const db = client.db('337ProjectDB');
-        const existing = (await db.listCollections().toArray()).map(c => c.name);
+        var db = client.db('337ProjectDB');
+        var existing = (await db.listCollections().toArray()).map(c => c.name);
         
-        for(const name of ['Users', 'Reviews', 'Games']){
+        for(var name of ['Users', 'Reviews', 'Games']){
             if(!existing.includes(name)){
                 await db.createCollection(name);
                 console.log('Created collection:', name);
@@ -96,29 +126,60 @@ async function createCollectionPromise(){
                 console.log('Already exists:', name);
             }
         }
+    }catch(err){
+        if(err!=null){
+            console.log(err);
+        }
+    }finally{
+        await client.close();
+    }
 
-        await insertPromiseMany(db, 'Users', [
-            {'username':'Tyrik', 'password':'1234', 'account':'admin', 'restricted':false},
-            {'username':'Tiffany', 'password':'', 'account':'admin', 'restricted':false},
-            {'username':'Elle', 'password':'', 'account':'admin', 'restricted':false}
-        ]);
-        await insertPromiseMany(db, 'Games', [
-            {'gameID':'123456',
-                'title':'Terraria', 
-                'genre':'Action, Adventure, Survival',
-                'description':
-                    `The best game of all time. Played by people who have endless motion.`},
-            {'gameID':'78910',
-                'title':'Marvel Rivals',
-                'genre':'Action, Hero-Shooter, Hot-Garbage',
-                'description':
-                `Satan's newest level of hell.`}
-        ]);
-        await insertPromiseMany(db, 'Reviews', [
-            {'username':'Tyrik', 'gameID':'123456', 'rating':'5',
-                'text':`Anyone who has never played this game have never
-                experienced true happiness before.`},
-        ]);
+    await insertPromiseMany('Users', [
+        {'username':'Tyrik', 'password':hashPassword('1234'), 'account':'admin', 'restricted':false},
+        {'username':'Tiffany', 'password':hashPassword(''), 'account':'admin', 'restricted':false},
+        {'username':'Elle', 'password':hashPassword(''), 'account':'admin', 'restricted':false}
+    ]);
+    await insertPromiseMany('Games', [
+        {'gameID':'123456',
+            'title':'Terraria', 
+            'genre':'Action, Adventure, Survival',
+            'description':
+                `The best game of all time. Played by people who have endless motion.`},
+        {'gameID':'78910',
+            'title':'Marvel Rivals',
+            'genre':'Action, Hero-Shooter, Hot-Garbage',
+            'description':
+            `Satan's newest level of hell.`}
+    ]);
+    await insertPromiseMany('Reviews', [
+        {'username':'Tyrik', 'gameID':'123456', 'rating':'5',
+            'text':`Anyone who has never played this game have never
+            experienced true happiness before.`},
+    ]);
+}
+
+//Inserts a list of objects(scheme) into a collection
+async function insertPromiseMany(collection, dataObjList){
+    var client = new MongoClient('mongodb://127.0.0.1:27017/') // Change for future reference
+    try{
+        await client.connect();
+        var coll = client.db('337ProjectDB').collection(collection);
+        var usernames = dataObjList.map(obj => obj.username);
+        var found = await coll.find({username: {$in: usernames}}).toArray();
+        var existingNames = found.map(doc => doc.username);
+
+        for(var name of existingNames){
+            console.log('Already exists:', name);
+        }
+
+        var toInsert = dataObjList.filter(obj => !existingNames.includes(obj.username));
+        if(toInsert.length === 0){
+            console.log('Everthing Already Inserted');
+            return;
+        }
+        await coll.insertMany(dataObjList);
+        console.log('Insertion Achieved on', toInsert.length, 'documents');
+        return toInsert.length;
     }catch(err){
         if(err!=null){
             console.log(err);
@@ -128,26 +189,47 @@ async function createCollectionPromise(){
     }
 }
 
-async function insertPromiseMany(db, collection, dataObjList){
-    var coll = db.collection(collection);
-    var usernames = dataObjList.map(obj => obj.username);
-    var found = await coll.find({username: {$in: usernames}}).toArray();
-    var existingNames = found.map(doc => doc.username);
-
-    for(var name of existingNames){
-        console.log('Already exists:', name);
+//Finds and returns a specific tuple in the database
+async function findPromise(collection, search){
+    var client = new MongoClient('mongodb://127.0.0.1:27017/') // Change for future reference
+    try{
+        await client.connect();
+        var doc = await client.db('337ProjectDB').collection(collection).findOne(search);
+        console.log('Found the Element:', doc);
+        return doc;
+    }catch(err){
+        if(err!=null){
+            console.log(err);
+            return null;
+        }
+    }finally{
+        await client.close();
     }
-    
-    const toInsert = dataObjList.filter(obj => !existingNames.includes(obj.username));
-    if(toInsert.length === 0){
-        console.log('Everthing Already Inserted');
-        return;
-    }
-    await coll.insertMany(dataObjList);
-    console.log('Insertion Achieved on', toInsert.length, 'documents');
 }
 
-//TEsting for running
-app.listen(8080, ()=>{
-    console.log('Server is running...');
+// returns a string of "salt:hash" to store in database
+// Meant for password integrity
+function hashPassword(password){
+    var salt = crypto.randomBytes(16).toString("hex");
+    var hash = crypto.scryptSync(password, salt, 64).toString("hex");
+    return salt + ":" + hash;
+}
+
+//Checks a typed password against the stored "salt:hash"
+function verifyPassword(password, stored){
+    if(typeof stored !== "string" || !stored.includes(":")){
+        return false; //not a salted hash value
+    }
+    var [salt, hash] = stored.split(":");
+    var hashBuffer = Buffer.from(hash, "hex");
+    var testBuffer = crypto.scryptSync(password, salt, 64);
+    if(hashBuffer.length !== testBuffer.length){
+        return false;
+    }
+    return crypto.timingSafeEqual(hashBuffer, testBuffer);
+}
+
+///////// Running Server on Localhost
+createCollectionPromise().then(() =>{
+    app.listen(8080, ()=>{ console.log('Server is running...'); });
 });
