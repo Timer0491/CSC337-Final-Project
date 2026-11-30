@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Review Submitted</title>
+        <script src="source.js"></script>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <!-- header thing maybe -->
+        <header>
+            <h1>[name idk]</h1>
+            <p>idk</p>
+            <nav>
+                <a onclick="sendReq('home')">Home</a>
+                <a onclick="sendReq('gameLibrary')">Games</a>
+                <a onclick="sendReq('review')">Write a Review</a>
+                <a href="/" onclick="logout()">Log Out</a>
+            </nav>
+        </header>
+
+        <main>
+            <h1>Thanks for your review!</h1>
+            <p>Your review was saved. You can see it on the <a onclick="sendReq('home')">Home page</a>.</p>
+        </main>
+    </body>
+</html>
