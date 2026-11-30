@@ -36,6 +36,9 @@ app.post("/", async (req, res) => { // Checks if username and password matches
         return res.sendFile(path.join(__dirname, "loginFailed.html"));
     }
 
+    if(checkAdmin(user)){
+        return res.sendFile(path.join(__dirname, "homeAdmin.html"));
+    }
     res.sendFile(path.join(__dirname, "home.html"));
 });
 
@@ -66,23 +69,68 @@ app.post("/userCreated", (req, res) => {
 });
 
 // send home
-app.post("/home", (req, res) => {
+app.post("/home", async (req, res) => {
+    var {username} = req.body || {};
+    var user = await findPromise('Users', {username: username});
+
+    if(checkAdmin(user)){
+        return res.sendFile(path.join(__dirname, "homeAdmin.html"));
+    }
     res.sendFile(path.join(__dirname, "home.html"))
 });
 
 // send games
-app.post("/game", (req, res) => {
+app.post("/game", async (req, res) => {
+    var {username} = req.body || {};
+    var user = await findPromise('Users', {username: username});
+
+    if(checkAdmin(user)){
+        return res.sendFile(path.join(__dirname, "gameAdmin.html"));
+    }
     res.sendFile(path.join(__dirname, "game.html"))
 });
 
-// send review
-app.post("/review", (req, res) => {
-    res.sendFile(path.join(__dirname, "review.html"))
+// send gameLibrary
+app.post("/gameLibrary", async (req, res) => {
+    var {username} = req.body || {};
+    var user = await findPromise('Users', {username: username});
+
+    if(checkAdmin(user)){
+        return res.sendFile(path.join(__dirname, "gameLibraryAdmin.html"));
+    }
+    res.sendFile(path.join(__dirname, "gameLibrary.html"))
 });
 
 // send review
+app.post("/review", async (req, res) => {
+    var {username} = req.body || {};
+    var user = await findPromise('Users', {username: username});
+
+    if(checkAdmin(user)){
+        return res.sendFile(path.join(__dirname, "reviewAdmin.html"));
+    }
+    res.sendFile(path.join(__dirname, "review.html"));
+});
+
+// send submit review (needs to be worked on)
 app.post("/submitReview", (req, res) => {
     res.sendFile(path.join(__dirname, "submitReview.html"))
+});
+
+//// Admin only tabs
+// sends the Manage Games html as /adminGames
+app.post("/adminGames", async (req, res) =>{
+    return res.sendFile(path.join(__dirname, "manageGames.html"));
+});
+
+// sends the Manage Reviews html as /adminReviews
+app.post("/adminReviews", async (req, res) =>{
+    return res.sendFile(path.join(__dirname, "manageReviews.html"));
+});
+
+// sends the Manage Users html as /adminUsers
+app.post("/adminUsers", async (req, res) =>{
+    return res.sendFile(path.join(__dirname, "manageUsers.html"));
 });
 
 // game's average rating for display
@@ -103,6 +151,14 @@ function averageRating(game, reviewList) {
         // rounded for 1 dec
         game.avgRating = Math.round(totalRating / ratingCount * 10) / 10;
     }
+}
+
+//Checks admin status
+function checkAdmin(user_tuple){
+    if(user_tuple.account === "admin" && user_tuple != null){
+        return true
+    }
+    return false;
 }
 
 /* ===================
@@ -140,7 +196,7 @@ async function createCollectionPromise(){
         {'username':'Elle', 'password':hashPassword(''), 'account':'admin', 'restricted':false}
     ]);
     await insertPromiseMany('Games', [
-        {'gameID':'123456',
+        {'gameId':'123456',
             'title':'Terraria', 
             'genre':'Action, Adventure, Survival',
             'description':
@@ -195,7 +251,7 @@ async function findPromise(collection, search){
     try{
         await client.connect();
         var doc = await client.db('337ProjectDB').collection(collection).findOne(search);
-        console.log('Found the Element:', doc);
+        console.log('Found the Element');
         return doc;
     }catch(err){
         if(err!=null){
