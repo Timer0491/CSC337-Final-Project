@@ -1,15 +1,12 @@
 // save the username when logged in
 function storeUser() {
-    var username = document.getElementById("username").value;
-    var password = document.getElementById("password").value;
+    var username = document.getElementById("username").value.trim().toLowerCase();
     window.localStorage.setItem("username", username);
-    window.localStorage.setItem("password", password);
 }
 
 // Logout so session is gone
 function logout() {
     window.localStorage.removeItem("username");
-    window.localStorage.removeItem("password");
 }
 
 // send req give the username and show page it gives
@@ -324,41 +321,202 @@ function addGame() {
 
 // add all of the games to the select
 function reviewGames() {
-    // dooo
+    // get all of the games from database
+    fetch("gameList")
+    .then(function(res) {
+        return res.json();
+    })
+    .then(function(gameList) {
+        var select = document.getElementById("gameSelected");
+        // add all of the current game options
+        for(var i = 0; i < gameList.length; i++) {
+            select.innerHTML += `
+<option value="${gameList[i].gameId}">${gameList[i].title}</option>
+            `
+        }
+        // pre-select the game is updating or reviewing game from the game library
+        var reviewGameId = window.localStorage.getItem("reviewGameId");
+        if (reviewGameId != null) {
+            select.value = reviewGameId;
+            window.localStorage.removeItem("reviewGameId");
+        }
+    })
+    .catch(function(err) {
+        console.log(err);
+    })
 }
 
 // shows all of the games for admins to be edited or delete
+var manageGames = [];
 function loadManageGames() {
-    /// doooo
+    // get all of the games from database
+    fetch("gameList")
+    .then(function(res) {
+        return res.json();
+    })
+    .then(function(gameList) {
+        manageGames = gameList;
+        var games = document.getElementById("gameList");
+        // no games right now
+        if (manageGames.length == 0) {
+            games.innerText = "Theres no games in the library."
+        }
+        else {
+            var gamesHTML = "";
+            // add the games and the buttons
+            for (var i = 0; i < manageGames.length; i++) {
+                var game = manageGames[i];
+                gamesHTML += `
+<p>
+    ${game.title} - ${game.genre}: ${game.description}
+    <button onclick="showEditGame('editGame${i}')">Edit</button>
+    <button onclick="deleteGame('${i}')">Delete</button>
+</p>
+<div id="editGame${i}" style="display: none;">
+    Title: <input type="text" id="editTitle${i}">
+    <br>
+    Genre: <input type="text" id="editGenre${i}">
+    <br>
+    Description: <textarea id="editDescription${i}" rows="3" cols="40"></textarea>
+    <br>
+    <button onclick="saveGame(${i})">Save</button>
+    <button onclick="hideEditGame('editGame${i}')">Cancel</button>
+</div>
+                `
+            }
+            games.innerHTML = gamesHTML;
+        }
+        // put the game's current info in the edit box
+        for (var i = 0; i < manageGames.length; i++) {
+            var title = document.getElementById("editTitle" + i);
+            var genre = document.getElementById("editGenre" + i);
+            var desc = document.getElementById("editDescription" + i);
+            title.value = manageGames[i].title;
+            genre.value = manageGames[i].genre;
+            desc.value = manageGames[i].description;
+        }
+    })
+    .catch(function(err) {
+        console.log(err);
+    }) 
 }
 
 // for the saving the game after editing button
 function saveGame(i) {
- // dooo
+    var title = document.getElementById("editTitle" + i).value ;
+    var genre = document.getElementById("editGenre" + i).value ;
+    var desc = document.getElementById("editDescription" + i).value;
+    var game = {"gameId": manageGames[i].gameId, "title": title, "genre": genre, "description": desc};
+    sendReqData("editGame", game);
 }
 
 // for deleteing the game button
 function deleteGame(i) {
-    // dooo
+    // delete game which also means the reviews for it
+    var game = {"gameId": manageGames[i].gameId};
+    sendReqData("deleteGame", game);
 }
 
 // show all of the reviews for admins and admins can delete
+var allReviews = [];
 function loadManageReviews() {
-    // dooo
+    var username = window.localStorage.getItem("username");
+    var body = {"username": username};
+    fetch("allReviews", {
+        "method": "POST",
+        "headers": {"Content-Type": "application/json"},
+        "body": JSON.stringify(body)
+    })
+    .then(function(res) {
+        return res.json();
+    })
+    .then(function(reviewList) {
+        allReviews = reviewList;
+        var reviews = document.getElementById("reviewList");
+        if (allReviews.length == 0) {
+            reviews.innerText = "There's no reviews.";
+        }
+        else {
+            var reviewsHTML = "";
+            // all of the reviews with a delete button for admins
+            for (var i = 0; i < allReviews.length; i++) {
+                var review = allReviews[i];
+                reviewsHTML += `
+<p>
+    ${review.title} - ${review.username}: ${review.rating}/5 - ${review.text}
+    <button onclick="deleteReview('${i}')">Delete</button>
+</p>
+                `
+            }
+            reviews.innerHTML = reviewsHTML;
+        }
+    })
+    .catch(function(err) {
+        console.log(err);
+    });
 }
 
 // delete review from button
 function deleteReview(i) {
-    // dooo
+    var review = {"user": allReviews[i].username, "gameId": allReviews[i].gameId};
+    sendReqData("adminDeleteReview", review);
 }
 
 // shows all of the users and restrict buttons for admins
+var regUsers = [];
 function loadUsers() {
-    // doooo
+    var username = window.localStorage.getItem("username");
+    var body = {"username": username};
+    // gets users from database
+    fetch("userList", {
+        "method": "POST",
+        "headers": {"Content-Type": "application/json"},
+        "body": JSON.stringify(body)
+    })
+    .then(function(res) {
+        return res.json();
+    })
+    .then(function(userList) {
+        // only do non admins
+        for (var i = 0; i < userList.length; i++) {
+            if (userList[i].role != "admin") {
+                regUsers.push(userList[i]);
+            }
+        }
+        var users = document.getElementById("userList");
+        // no nonadmin users
+        if (regUsers.length == 0) {
+            users.innerText = "There's no users :("
+        }
+        else {
+            var usersHTML = ""
+            // give all the users and the restrict button
+            for (var i = 0; i < regUsers.length; i++) {
+                var user = regUsers[i];
+                var restrictStatus = "";
+                var buttonText = "Restrict";
+                if (user.restricted) {
+                    restrictStatus = "(Restricted)";
+                    buttonText = "Unrestrict";
+                }
+                usersHTML += `
+<p>
+    ${user.username} - ${restrictStatus}
+    <button onclick="toggleRestrict(${i})">${buttonText}</button>
+</p>
+                `
+            }
+            users.innerHTML = usersHTML;
+        }
+    })
+    .catch(function(err) {
+        console.log(err);
+    });
 }
 
 // for restrict button to either restrict them or not
 function toggleRestrictUser(i) {
-    // doooo
+    // user to be restricted or not and then inverse their current status
+    var user = {"user": regUsers[i].username, "restricted": !regUsers[i].restricted};
+    sendReqData("restrictUser", user);
 }
-

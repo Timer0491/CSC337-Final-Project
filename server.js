@@ -2,6 +2,7 @@ var express = require("express");
 var path = require("path");
 var crypto = require("crypto"); //Thank you Tiffany Or Elle, whoever made this -Ty
 var {MongoClient} = require("mongodb");
+const { type } = require("os");
 var app = express();
 
 app.use(express.urlencoded({extended: true}));
@@ -30,8 +31,8 @@ app.get("/style.css", (req, res) => {
 // send the login page via POST-----------This took so long to debug -_-
 app.post("/", async (req, res) => { // Checks if username and password matches
     var {username, password} = req.body || {};
+    username = (username || "").trim().toLowerCase();
     var user = await findPromise('Users', {username: username});
-
     if(!user || !verifyPassword(password, user.password)){
         return res.sendFile(path.join(__dirname, "loginFailed.html"));
     }
@@ -45,19 +46,20 @@ app.post("/", async (req, res) => { // Checks if username and password matches
 // send the createUser via POST-----------This took so long to debug -_-
 app.post("/createUser", async (req, res) => { //stores the username and password into the database
     var {username, password, role} = req.body || {};
-    var newUser = [{
-        username: username,
-        password: hashPassword(password),   //Stored as a "salt:hash"
-        account: role,
-        restricted: false
-    }];
-    if(username !== '' && password !== '' && role !== ''){
-        var inserted = await insertPromiseMany('Users', newUser);
-    } else {
+    username = (username || "").trim().toLowerCase();
+
+    if(!username || !password || !role){
         return res.sendFile(path.join(__dirname, "createUserEmpty.html"));
     }
+    var newUser = [{
+        username: username,
+        password: hashPassword(password),
+        role: role,
+        restricted: false
+    }];
+    var inserted = await insertPromiseMany('Users', newUser, 'username');
     if(inserted === 0){
-        return res.sendFile(path.join(__dirname, "createUserTaken.html"))
+        return res.sendFile(path.join(__dirname, "createUserTaken.html"));
     }
 
     res.sendFile(path.join(__dirname, "userCreated.html"))
@@ -155,7 +157,7 @@ function averageRating(game, reviewList) {
 
 //Checks admin status
 function checkAdmin(user_tuple){
-    if(user_tuple.account === "admin" && user_tuple != null){
+    if( user_tuple != null && user_tuple.role === "admin"){
         return true
     }
     return false;
@@ -182,6 +184,9 @@ async function createCollectionPromise(){
                 console.log('Already exists:', name);
             }
         }
+        await db.collection('Users').createIndex({username: 1}, {unique: true});
+        await db.collection('Games').createIndex({gameId: 1}, {unique: true});
+        await db.collection('Reviews').createIndex({revId: 1}, {unique: true});
     }catch(err){
         if(err!=null){
             console.log(err);
@@ -191,55 +196,55 @@ async function createCollectionPromise(){
     }
 
     await insertPromiseMany('Users', [
-        {'username':'Tyrik', 'password':hashPassword('1234'), 'account':'admin', 'restricted':false},
-        {'username':'Tiffany', 'password':hashPassword(''), 'account':'admin', 'restricted':false},
-        {'username':'Elle', 'password':hashPassword(''), 'account':'admin', 'restricted':false}
-    ]);
+        {'username':'tyrik', 'password':hashPassword('1234'), 'role':'admin', 'restricted':false},
+        {'username':'tiffany', 'password':hashPassword(''), 'role':'admin', 'restricted':false},
+        {'username':'elle', 'password':hashPassword(''), 'role':'admin', 'restricted':false}
+    ], 'username');
     await insertPromiseMany('Games', [
-        {'gameId':'123456',
+        {'gameId':0,
             'title':'Terraria', 
             'genre':'Action, Adventure, Survival',
             'description':
                 `The best game of all time. Played by people who have endless motion.`},
-        {'gameID':'78910',
+        {'gameId':1,
             'title':'Marvel Rivals',
             'genre':'Action, Hero-Shooter, Hot-Garbage',
             'description':
             `Satan's newest level of hell.`}
-    ]);
+    ], 'gameId');
     await insertPromiseMany('Reviews', [
-        {'username':'Tyrik', 'gameID':'123456', 'rating':'5',
+        {'revId':0,'username':'tyrik', 'gameId':0, 'rating':5,
             'text':`Anyone who has never played this game have never
             experienced true happiness before.`},
-    ]);
+    ], 'revId');
 }
 
 //Inserts a list of objects(scheme) into a collection
-async function insertPromiseMany(collection, dataObjList){
+async function insertPromiseMany(collection, dataObjList, key){
     var client = new MongoClient('mongodb://127.0.0.1:27017/') // Change for future reference
     try{
         await client.connect();
         var coll = client.db('337ProjectDB').collection(collection);
-        var usernames = dataObjList.map(obj => obj.username);
-        var found = await coll.find({username: {$in: usernames}}).toArray();
-        var existingNames = found.map(doc => doc.username);
+        var newKeys = dataObjList.map(obj => obj[key]);
 
-        for(var name of existingNames){
-            console.log('Already exists:', name);
-        }
+        //finds which of the added items already exist in the database
+        var found = await coll.find({[key]: {$in: newKeys}}).toArray();
+        var existingKeys = found.map(doc => doc[key]);
 
-        var toInsert = dataObjList.filter(obj => !existingNames.includes(obj.username));
+        // finds and keeps only the new additions
+        var toInsert = dataObjList.filter(obj => !existingKeys.includes(obj[key]));
         if(toInsert.length === 0){
-            console.log('Everthing Already Inserted');
-            return;
+            console.log('Everything Already Inserted in', collection);
+            return 0;
         }
-        await coll.insertMany(dataObjList);
-        console.log('Insertion Achieved on', toInsert.length, 'documents');
+        await coll.insertMany(toInsert);
+        console.log('Inserted', toInsert.length, 'documents into', collection);
         return toInsert.length;
     }catch(err){
         if(err!=null){
             console.log(err);
         }
+        return 0;
     }finally{
         await client.close();
     }
@@ -263,26 +268,42 @@ async function findPromise(collection, search){
     }
 }
 
-// returns a string of "salt:hash" to store in database
-// Meant for password integrity
-function hashPassword(password){
-    var salt = crypto.randomBytes(16).toString("hex");
-    var hash = crypto.scryptSync(password, salt, 64).toString("hex");
-    return salt + ":" + hash;
+//Makes up a new Id for certain collections by taking the highest value and adding 1
+async function getNextId(collection, idField){
+    var client = new MongoClient('mongodb://127.0.0.1:27017/') // Change for future reference
+    try{
+        await client.connect();
+        var last = await client.db('337ProjectDB').collection(collection).find().sort({[idField]: -1}).limit(1).toArray();
+        if(last.length === 0 || typeof last[0][idField] !== "number"){
+            return 0;
+        }
+        return last[0][idField] + 1;
+    }catch(err){
+        if(err!=null){
+            console.log(err);
+        }
+        return 0;
+    }finally{
+        await client.close();
+    }
 }
 
-//Checks a typed password against the stored "salt:hash"
+// Meant for password integrity
+function hashPassword(password){
+    return crypto.createHash("sha256").update(password || "").digest("hex");
+}
+
+//Checks a typed password against the stored
 function verifyPassword(password, stored){
-    if(typeof stored !== "string" || !stored.includes(":")){
-        return false; //not a salted hash value
+    if(typeof stored !== "string"){
+        return false; //not a valid password
     }
-    var [salt, hash] = stored.split(":");
-    var hashBuffer = Buffer.from(hash, "hex");
-    var testBuffer = crypto.scryptSync(password, salt, 64);
-    if(hashBuffer.length !== testBuffer.length){
-        return false;
+    var storedBuffer = Buffer.from(stored, "hex");
+    var testBuffer = Buffer.from(hashPassword(password || ""), "hex")
+    if(storedBuffer.length !== testBuffer.length){
+        return false; //not a sha256 hash
     }
-    return crypto.timingSafeEqual(hashBuffer, testBuffer);
+    return crypto.timingSafeEqual(storedBuffer, testBuffer);
 }
 
 ///////// Running Server on Localhost
