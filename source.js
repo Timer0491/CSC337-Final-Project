@@ -1,6 +1,6 @@
 // save the username when logged in
 function storeUser() {
-    var username = document.getElementById("username").value;
+    var username = document.getElementById("username").value.trim().toLowerCase();
     window.localStorage.setItem("username", username);
 }
 
@@ -121,7 +121,7 @@ function loadUserReviews() {
                 var review = userReviews[i];
                 reviewsHTML += `
 <p>
-    ${review.title}: ${review.rating}/5 ${review.text}
+    ${review.title}: ${review.rating}/5 - ${review.text}
     <button onclick="editUserReview(${i})">Edit</button>
     <button onclick="deleteUserReview(${i})">Delete</button>
 </p>
@@ -137,7 +137,7 @@ function loadUserReviews() {
 
 // go to write review with the current review's gameid to update it to edit
 function editUserReview(i) {
-    window.localStorage.setItem("reviewGameId", userReviews[i].gameId);
+    window.localStorage.setItem("reviewGameId", userReviews[i].gameId)
     sendReq("review");
 }
 
@@ -166,7 +166,7 @@ function loadGameReviews() {
                 var review = reviewList[i];
                 var p = document.createElement("p");
                 // add each review
-                p.innerText = review.username + ": " + review.rating + "/5 " + review.text;
+                p.innerText = review.username + ": " + review.rating + "/5 - " + review.text;
                 div.appendChild(p);
             }
         }
@@ -238,15 +238,15 @@ function loadGames() {
                 var game = gameList[i];
                 var rating = "No reviews";
                 if (game.reviewCount == 1) {
-                    rating = "Average: " + game.avgRating + "/5 (1 review)";
+                    rating = "Average Rating: " + game.avgRating + "/5 (1 review)";
                 }
                 else if (game.reviewCount > 1) {
-                    rating = "Average: " + game.avgRating + "/5 (" + game.reviewCount + " reviews)";
+                    rating = "Average Rating: " + game.avgRating + "/5 (" + game.reviewCount + " reviews)";
                 }
                 // click on game title to open the individual game
                 gamesHTML += `
 <p>
-    <a onclick="openGame(${game.gameId})">${game.title}</a> (${game.genre}) ${rating}
+    <a onclick="openGame(${game.gameId})">${game.title}</a> (${game.genre}) - ${rating}
 </p>
                 `
             }
@@ -281,10 +281,10 @@ function loadGameInfo() {
         desc.innerText = game.description;
         var rating = "No reviews";
         if (game.reviewCount == 1) {
-            rating = "Average: " + game.avgRating + "/5 (1 review)";
+            rating = game.avgRating + "/5 (1 review)";
         }
         else if (game.reviewCount > 1) {
-            rating = "Average: " + game.avgRating + "/5 (" + game.reviewCount + " reviews)";
+            rating = game.avgRating + "/5 (" + game.reviewCount + " reviews)";
         }
         avg.innerText = rating;  
     })
@@ -502,7 +502,7 @@ function loadUsers() {
                 usersHTML += `
 <p>
     ${user.username} - ${restrictStatus}
-    <button onclick="toggleRestrict(${i})">${buttonText}</button>
+    <button onclick="toggleRestrictUser(${i})">${buttonText}</button>
 </p>
                 `
             }
@@ -515,9 +515,8 @@ function loadUsers() {
 }
 
 // for restrict button to either restrict them or not
-function toggleRestrict(i) {
+function toggleRestrictUser(i) {
     // user to be restricted or not and then inverse their current status
     var user = {"user": regUsers[i].username, "restricted": !regUsers[i].restricted};
     sendReqData("restrictUser", user);
 }
-
