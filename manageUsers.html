@@ -8,8 +8,8 @@
     <body onload="loadAdmins(); loadUsers()">
         <!-- header thing maybe -->
         <header>
-            <h1>[name idk]</h1>
-            <p>idk</p>
+            <h1>GameReveal</h1>
+            <p>Discover real reviews.</p>
             <nav>
                 <a onclick="sendReq('home')">Home</a>
                 <a onclick="sendReq('gameLibrary')">Games</a>
@@ -27,15 +27,15 @@
             </nav>
         </header>
         
-        <main>
+        <main class="manageUsers">
             <h1>Manage Users</h1>
             <p>Restrict users' accounts or unrestrict them if you wanna be nice.</p>
             <!-- List of admin users but can't like restrict each other -->
             <h2>Admins</h2>
-            <div id="adminList"></div>
+            <div id="adminList" class="listPanel"></div>
             <h2>Users</h2>
             <!-- list of the users that admins can like restrict -->
-            <div id="userList"></div>
+            <div id="userList" class="listPanel"></div>
         </main>
     </body>
 </html>

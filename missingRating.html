@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Missing Rating Selection</title>
+        <script src="source.js"></script>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <header>
+            <h1>GameReveal</h1>
+            <p>Discover real reviews.</p>
+            <nav>
+                <a onclick="sendReq('home')">Home</a>
+                <a onclick="sendReq('gameLibrary')">Games</a>
+                <a onclick="sendReq('review')">Write a Review</a>
+                <a href="/" onclick="logout()">Log Out</a>
+            </nav>
+        </header>
+
+        <main>
+            <h1>Missing Rating Selection</h1>
+            <p style="color: red;">Please pick a rating from 1 to 5.</p>
+            <button onclick="sendReq('review')" class="button">Back to Review</button>
+        </main>
+    </body>
+</html>

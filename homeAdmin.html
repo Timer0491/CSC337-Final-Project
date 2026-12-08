@@ -8,8 +8,8 @@
     <body onload="loadUserProfile(); loadUserReviews()">
         <!-- header thing maybe -->
         <header>
-            <h1>[name idk]</h1>
-            <p>idk</p>
+            <h1>GameReveal</h1>
+            <p>Discover real reviews.</p>
             <nav>
                 <a onclick="sendReq('home')">Home</a>
                 <a onclick="sendReq('gameLibrary')">Games</a>
@@ -27,12 +27,12 @@
             </nav>
         </header>
         
-        <main>
+        <main class="home">
             <!-- Some welcome message idk -->
             <h1>Welcome, <span id="username"></span>!</h1>
-            <p>Reviews written: <span id="userReviewCount"></span></p>
             <h2>My Reviews</h2>
-            <div id="userReviews"></div>
+            <p class="extraNote">Reviews written: <span id="userReviewCount"></span></p>
+            <div id="userReviews" class="listPanel"></div>
         </main>
     </body>
 </html>

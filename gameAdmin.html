@@ -8,8 +8,8 @@
     <body onload="loadGameInfo(); loadGameReviews()">
         <!-- header thing maybe -->
         <header>
-            <h1>[name idk]</h1>
-            <p>idk</p>
+            <h1>GameReveal</h1>
+            <p>Discover real reviews.</p>
             <nav>
                 <a onclick="sendReq('home')">Home</a>
                 <a onclick="sendReq('gameLibrary')">Games</a>
@@ -27,14 +27,16 @@
             </nav>
         </header>
         
-        <main>
-            <h1 id="title"></h1>
-            <p>Genre: <span id="genre"></span></p>
-            <p>Average Rating: <span id="average"></span></p>
-            <p>Description: <span id="description"></span></p>
-            <button onclick="reviewGame()" class="button">Review this Game</button>
+        <main class="singleGame">
+            <div class="gameInfo">
+                <h1 id="title"></h1>
+                <p><span class="info">Genre:</span> <span id="genre"></span></p>
+                <p><span class="info">Average Rating:</span> <span id="average"></span></p>
+                <p><span class="info">Description:</span> <span id="description"></span></p>
+                <button onclick="reviewGame()" class="button">Review this Game</button>
+            </div>
             <h2>Reviews:</h2>
-            <div id="reviews"></div>
+            <div id="reviews" class="listPanel"></div>
         </main>
     </body>
 </html>

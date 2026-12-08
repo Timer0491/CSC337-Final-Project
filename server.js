@@ -161,44 +161,26 @@ app.post("/submitReview", async (req, res) => {
     var rating = Number(body.rating);
     var text = String(body.text || "").trim();
     if(body.gameId === "" || body.gameId === null){
-        return res.send(`<!DOCTYPE html>
-        <html>
-            <head>
-                <link rel="stylesheet" href="style.css">
-                <script src="source.js"></script>
-            </head>
-            <body>
-                <p>Please pick a game.</p>
-            <button onclick="sendReq('review')">Back to Review</button>
-            </body>
-        </html>`);
+        if (checkAdmin(user)) {
+            return res.sendFile(path.join(__dirname, "missingGameAdmin.html"));
+        } else {
+            return res.sendFile(path.join(__dirname, "missingGame.html"));
+        }
     }
     if(!Number.isInteger(rating) || rating < 1 || rating > 5){
-        return res.send(`<!DOCTYPE html>
-        <html>
-            <head>
-                <link rel="stylesheet" href="style.css">
-                <script src="source.js"></script>
-            </head>
-            <body>
-                <p>Please pick a rating from 1 to 5.</p>
-            <button onclick="sendReq('review')">Back to Review</button>
-            </body>
-        </html>`);
+        if (checkAdmin(user)) {
+            return res.sendFile(path.join(__dirname, "missingRatingAdmin.html"));
+        } else {
+            return res.sendFile(path.join(__dirname, "missingRating.html"));
+        }
     }
     var game = await findPromise('Games', {gameId: gameId});
     if(!game){
-        return res.send(`<!DOCTYPE html>
-        <html>
-            <head>
-                <link rel="stylesheet" href="style.css">
-                <script src="source.js"></script>
-            </head>
-            <body>
-                <p>That Game doesn't exist.</p>
-            <button onclick="sendReq('home')">Back to Home</button>
-            </body>
-        </html>`);
+        if (checkAdmin(user)) {
+            return res.sendFile(path.join(__dirname, "gameNotExistAdmin.html"));
+        } else {
+            return res.sendFile(path.join(__dirname, "gameNotExist.html"));
+        }
     }
     var existing = await findPromise('Reviews', {username: user.username, gameId: gameId});
     if(existing){
@@ -390,7 +372,7 @@ async function createCollectionPromise(){
 
     await insertPromiseMany('Users', [
         {'username':'tyrik', 'password':hashPassword('1234'), 'role':'admin', 'restricted':false},
-        {'username':'tiffany', 'password':hashPassword(''), 'role':'admin', 'restricted':false},
+        {'username':'tiffany', 'password':hashPassword('5678'), 'role':'admin', 'restricted':false},
         {'username':'elle', 'password':hashPassword(''), 'role':'admin', 'restricted':false}
     ], 'username');
     await insertPromiseMany('Games', [

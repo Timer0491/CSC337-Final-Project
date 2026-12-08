@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Invalid Game</title>
+        <script src="source.js"></script>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <header>
+            <h1>GameReveal</h1>
+            <p>Discover real reviews.</p>
+            <nav>
+                <a onclick="sendReq('home')">Home</a>
+                <a onclick="sendReq('gameLibrary')">Games</a>
+                <a onclick="sendReq('review')">Write a Review</a>
+                <a href="/" onclick="logout()">Log Out</a>
+            </nav>
+        </header>
+
+        <main>
+            <h1>Invalid Game</h1>
+            <p style="color: red;">That Game doesn't exist.</p>
+            <button onclick="sendReq('home')" class="button">Back to Home</button>
+        </main>
+    </body>
+</html>

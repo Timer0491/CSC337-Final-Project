@@ -6,9 +6,13 @@
     --header-height: 5rem;
     --primary-color: #2e8b8b;
     --lighter-primary-color: #45baba;
+    --secondary-color: #922575;
+    --lighter-secondary-color: #c35da8;
     --main-background-color: #2c2f33;
     --dark-text-color: #171717;
+    --med-dark-color: #1717176c;
     --light-text-color: #d3d3d3;
+    --med-light-color: #d3d3d36c;
     --gradient-background: radial-gradient(ellipse at center, transparent 35%, rgba(136, 49, 113, 0.6) 100%),
         linear-gradient(180deg,rgba(2, 0, 36, 1) 0%, rgba(46, 139, 139, 0.5) 100%);
 }
@@ -49,10 +53,13 @@ header nav {
     align-items: center;
 }
 
+a {
+    cursor: pointer;
+}
+
 header nav a {
     display: block;
     color: var(--dark-text-color);
-    cursor: pointer;
     padding-left: 25px;
 }
 
@@ -92,10 +99,15 @@ form label {
     margin-top: 10px;
     border: 3px outset black;
     border-radius: 2px;
+    cursor: pointer;
 }
 
 .typingInput {
     width: 50%;
+}
+
+#userRestricted {
+    color: red;
 }
 
 /* ======================
@@ -215,4 +227,137 @@ form label {
 
 .writeReviewPanel textarea {
     width: 50%;
+}
+
+/* ======================
+   GAME LIBRARY SPECIFIC
+   ====================== */
+.gameListLib {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.gameLibItem {
+    width: 90%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    background-color: var(--med-dark-color);
+}
+
+.gameLibItem:hover {
+    background-color: var(--primary-color);
+}
+
+.gameLibItem .title {
+    font-size: 2rem;
+    font-variant-caps: small-caps;
+    color: var(--secondary-color);
+    font-weight: bold;
+}
+
+.gameLibItem .genre,
+.gameLibItem .rating {
+    width: fit-content;
+    font-size: 0.90rem;
+}
+
+.gameLibItem .genre {
+    font-family: 'Courier New', Courier, monospace;
+    background-color: var(--light-text-color);
+    border-radius: 20px;
+    padding: 0px 5px;
+    margin-bottom: 10px;
+    font-weight: bold;
+    border: 3px inset black;
+}
+
+.gameLibItem .rating {
+    color: var(--light-text-color);
+}
+
+.gameLibItem .avgRating {
+    font-weight: bold;
+}
+
+/* ======================
+   CUSTOM LIST PANEL
+   ====================== */
+.listPanel {
+    margin: 20px;
+    background-color: var(--med-dark-color);
+    border-radius: 15px;
+    padding: 10px;
+    border: 3px solid black;
+}
+
+.listPanel .button {
+    margin-top: 5px;
+    margin-bottom: 10px;
+}
+
+.line {
+    border-bottom: 3px solid var(--med-light-color);
+}
+
+.listPanelItem {
+    margin: 5px;
+}
+
+.listPanelItem .title {
+    color: var(--lighter-primary-color);
+    font-weight: bold;
+}
+
+.listPanelItem .secInfo {
+    color: var(--secondary-color);
+    font-weight: bold;
+}
+
+.listPanelItem .text {
+    font-style: italic;
+}
+
+/* ======================
+   HOME SPECIFIC
+   ====================== */
+.home h2 {
+    margin-top: 20px;
+}
+
+.extraNote {
+    color: var(--med-light-color);
+}
+
+/* ======================
+   MANAGE USERS SPECIFIC
+   ====================== */
+.manageUsers h2 {
+    margin-top: 20px;
+}
+
+.manageUsers .button {
+    margin-top: 5px;
+    margin-bottom: 0px;
+}
+
+/* ======================
+   SINGLE GAME SPECIFIC
+   ====================== */
+.singleGame h2 {
+    margin-top: 20px;
+}
+
+.gameInfo h1 {
+    text-decoration-line: underline;
+    text-decoration-thickness: 5px;
+    text-decoration-color: var(--lighter-primary-color);
+    font-variant-caps: small-caps;
+    margin-bottom: 10px;
+}
+
+.gameInfo .info {
+    font-weight: bold;
+    color: var(--lighter-secondary-color);
 }

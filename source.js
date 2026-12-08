@@ -120,11 +120,13 @@ function loadUserReviews() {
             for (var i = 0; i < userReviews.length; i++) {
                 var review = userReviews[i];
                 reviewsHTML += `
-<p>
-    ${review.title}: ${review.rating}/5 - ${review.text}
-    <button onclick="editUserReview(${i})">Edit</button>
-    <button onclick="deleteUserReview(${i})">Delete</button>
-</p>
+<div class="listPanelItem">
+    <span class="title">${review.title}:</span> <span class="secInfo">${review.rating}/5</span> - <span class="text">${review.text}</span>
+    <br>
+    <button onclick="editUserReview(${i})" class="button">Edit</button>
+    <button onclick="deleteUserReview(${i})" class="button">Delete</button>
+    <div class="line"></div>
+</div>
                 `
             }
             document.getElementById("userReviews").innerHTML = reviewsHTML;
@@ -159,15 +161,20 @@ function loadGameReviews() {
         var div = document.getElementById("reviews");
         // game has no reviews
         if (reviewList.length == 0) {
-            div.innerText = "Theres no reviews.";
+            div.classList.add("extraNote");
+            div.innerText = "There are no reviews.";
         }
         else {
             for(var i = 0; i < reviewList.length; i++) {
                 var review = reviewList[i];
-                var p = document.createElement("p");
+                var reviewDiv = document.createElement("div");
                 // add each review
-                p.innerText = review.username + ": " + review.rating + "/5 - " + review.text;
-                div.appendChild(p);
+                reviewDiv.classList.add("listPanelItem");
+                reviewDiv.innerHTML = `<span class="title">${review.username}:</span> <span class="secInfo">${review.rating}/5</span> - <span class="text">${review.text}</span>`;
+                var line = document.createElement("div");
+                line.classList.add("line");
+                div.appendChild(reviewDiv);
+                div.append(line);
             }
         }
     })
@@ -201,7 +208,7 @@ function loadAdmins() {
         var admins = "";
         for (var i = 0; i < userList.length; i++) {
             if(userList[i].role == "admin") {
-                admins += `<p>${userList[i].username}</p>`;
+                admins += `<div class="listPanelItem"><p class="title">${userList[i].username}</p></div>`;
             }
         }
         document.getElementById("adminList").innerHTML = admins;
@@ -236,18 +243,20 @@ function loadGames() {
             // add each game
             for (var i = 0; i < gameList.length; i++) {
                 var game = gameList[i];
-                var rating = "No reviews";
+                var rating = `<span class="extraNote">No reviews</span>`;
                 if (game.reviewCount == 1) {
-                    rating = "Average Rating: " + game.avgRating + "/5 (1 review)";
+                    rating = `Average Rating: <span class="avgRating">${game.avgRating}/5</span> <span class="extraNote">(1 review)</span>`;
                 }
                 else if (game.reviewCount > 1) {
-                    rating = "Average Rating: " + game.avgRating + "/5 (" + game.reviewCount + " reviews)";
+                    rating = `Average Rating: <span class="avgRating">${game.avgRating}/5</span> <span class="extraNote">(${game.reviewCount} reviews)</span>`;
                 }
                 // click on game title to open the individual game
                 gamesHTML += `
-<p>
-    <a onclick="openGame(${game.gameId})">${game.title}</a> (${game.genre}) - ${rating}
-</p>
+<div class="authForm gameLibItem" onclick="openGame(${game.gameId}); return false;">
+    <div class="title">${game.title}</div>
+    <div class="genre">${game.genre}</div>
+    <div class="rating">${rating}</div>
+</div>
                 `
             }
             games.innerHTML = gamesHTML;
@@ -279,14 +288,14 @@ function loadGameInfo() {
         title.innerText = game.title;
         genre.innerText = game.genre;
         desc.innerText = game.description;
-        var rating = "No reviews";
+        var rating = `<span class="extraNote">No reviews</span>`;
         if (game.reviewCount == 1) {
-            rating = game.avgRating + "/5 (1 review)";
+            rating = `${game.avgRating}/5 <span class="extraNote">(1 review)</span>`;
         }
         else if (game.reviewCount > 1) {
-            rating = game.avgRating + "/5 (" + game.reviewCount + " reviews)";
+            rating = `${game.avgRating}/5 <span class="extraNote">(${game.reviewCount} reviews)</span>`;
         }
-        avg.innerText = rating;  
+        avg.innerHTML = rating;  
     })
     .catch(function(err) {
         console.log(err);
@@ -367,20 +376,35 @@ function loadManageGames() {
             for (var i = 0; i < manageGames.length; i++) {
                 var game = manageGames[i];
                 gamesHTML += `
-<p>
-    ${game.title} - ${game.genre}: ${game.description}
-    <button onclick="showEditGame('editGame${i}')">Edit</button>
-    <button onclick="deleteGame('${i}')">Delete</button>
-</p>
+<div class="listPanelItem">
+    <span class="title">${game.title}</span>
+    <br>
+    <span class="secInfo">${game.genre}</span>
+    <br>
+    <span class="text">${game.description}</span>
+    <br>
+    <button onclick="showEditGame('editGame${i}')" class="button">Edit</button>
+    <button onclick="deleteGame('${i}')" class="button">Delete</button>
+    <div class="line"></div>
+</div>
 <div id="editGame${i}" style="display: none;">
-    Title: <input type="text" id="editTitle${i}">
-    <br>
-    Genre: <input type="text" id="editGenre${i}">
-    <br>
-    Description: <textarea id="editDescription${i}" rows="3" cols="40"></textarea>
-    <br>
-    <button onclick="saveGame(${i})">Save</button>
-    <button onclick="hideEditGame('editGame${i}')">Cancel</button>
+    <div class="authForm manageGamesPanel">
+        <form>
+            <label for="editTitle${i}">Title:</label>
+            <input type="text" id="editTitle${i}" class="typingInput">
+            <br>
+            <label for="editGenre${i}">Genre:</label>
+            <input type="text" id="editGenre${i}" class="typingInput">
+            <br>
+            <label for="editDescription${i}">Description:</label>
+            <br>
+            <textarea id="editDescription${i}" rows="3" cols="40"></textarea>
+            <br>
+            <button type="button" onclick="saveGame(${i})" class="button">Save</button>
+            <button type="button" onclick="hideEditGame('editGame${i}')" class="button">Cancel</button>
+        </form>
+    </div>
+    <div class="line"></div>
 </div>
                 `
             }
@@ -442,10 +466,16 @@ function loadManageReviews() {
             for (var i = 0; i < allReviews.length; i++) {
                 var review = allReviews[i];
                 reviewsHTML += `
-<p>
-    ${review.title} - ${review.username}: ${review.rating}/5 - ${review.text}
-    <button onclick="deleteReview('${i}')">Delete</button>
-</p>
+<div class="listPanelItem">
+    <span class="title">${review.title}</span>
+    <br>
+    <span class="secInfo">${review.username}</span>
+    <br>
+    <span class="text">${review.rating}/5 - ${review.text}</span>
+    <br>
+    <button onclick="deleteReview('${i}')" class="button">Delete</button>
+    <div class="line"></div>
+</div>
                 `
             }
             reviews.innerHTML = reviewsHTML;
@@ -501,8 +531,8 @@ function loadUsers() {
                 }
                 usersHTML += `
 <p>
-    ${user.username} - ${restrictStatus}
-    <button onclick="toggleRestrictUser(${i})">${buttonText}</button>
+    ${user.username} - <span style="color: red;">${restrictStatus}</span>
+    <button onclick="toggleRestrictUser(${i})" class="button">${buttonText}</button>
 </p>
                 `
             }
