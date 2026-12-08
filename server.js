@@ -38,9 +38,13 @@ app.get("/gameList", async(req, res) => {
 
 // every review for one game
 app.get("/gameReviews", async (req, res) =>{
-    var gameId = Number(req.query.gameId);
+    var gameId = parseInt(req.query.gameId);
     var reviews = await findPromiseMany('Reviews', {gameId: gameId});
-    res.json(reviews.map(r => ({username: r.username, rating: r.rating, text: r.text})));
+    var result = [];
+    for (var i = 0; i < reviews.length; i++) {
+        result.push({username: reviews[i].username, rating: reviews[i].rating, text: reviews[i].text});
+    }
+    res.json(result);
 });
 
 //////////////////////Post Methods Below
@@ -109,7 +113,7 @@ app.post("/review", async (req, res) => {
     if(checkAdmin(user)){
         return res.sendFile(path.join(__dirname, "reviewAdmin.html"));
     }
-    if (user.restricted) {
+    if (user && user.restricted) {
         return res.sendFile(path.join(__dirname, "restricted.html"));
     }
     res.sendFile(path.join(__dirname, "review.html"));
@@ -121,7 +125,7 @@ app.post("/getUser", async (req, res) =>{
     if(!user){
         return res.json({});
     }
-    res.json(user);
+    res.json({username: user.username, role: user.role, restricted: user.restricted});
 });
 
 // retrieves one user's reviews with the game title used by loadUserReviews()
@@ -136,7 +140,7 @@ app.post("/userReviews", async (req, res) => {
 
 // retrieves one game with its average rating used by LoadGameInfo()
 app.post("/gameInfo", async (req, res) =>{
-    var gameId = Number((req.body || {}).gameId);
+    var gameId = parseInt((req.body || {}).gameId);
     var game = await findPromise('Games', {gameId: gameId});
     if(!game){
         return res.status(404).json({});
@@ -157,9 +161,9 @@ app.post("/submitReview", async (req, res) => {
         return res.sendFile(path.join(__dirname, "restricted.html"));
     }
     var body = req.body || {};
-    var gameId = Number(body.gameId);
-    var rating = Number(body.rating);
-    var text = String(body.text || "").trim();
+    var gameId = parseInt(body.gameId);
+    var rating = parseInt(body.rating);
+    var text = (body.text || "").trim();
     if(body.gameId === "" || body.gameId === null){
         if (checkAdmin(user)) {
             return res.sendFile(path.join(__dirname, "missingGameAdmin.html"));
@@ -167,7 +171,7 @@ app.post("/submitReview", async (req, res) => {
             return res.sendFile(path.join(__dirname, "missingGame.html"));
         }
     }
-    if(!Number.isInteger(rating) || rating < 1 || rating > 5){
+    if(!(rating >= 1 && rating <= 5)){
         if (checkAdmin(user)) {
             return res.sendFile(path.join(__dirname, "missingRatingAdmin.html"));
         } else {
@@ -207,7 +211,7 @@ app.post("/deleteReview", async (req, res) => {
     if(!user){
         return res.sendFile(path.join(__dirname, "login.html"));
     }
-    var gameId = Number((req.body || {}).gameId);
+    var gameId = parseInt((req.body || {}).gameId);
     await deletePromiseMany('Reviews', {username: user.username, gameId: gameId});
     sendHome(res, user);
 });
@@ -235,7 +239,11 @@ app.post("/adminUsers", async (req, res) =>{
 app.post("/userList", async (req, res) => {
     if(!(await requireAdmin(req, res, true))) return;
     var users = await findPromiseMany('Users', {});
-    res.json(users);
+    var result = [];
+    for (var i = 0; i < users.length; i++) {
+        result.push({username: users[i].username, role: users[i].role, restricted: users[i].restricted});
+    }
+    res.json(result);
 });
 
 // sends every review with its game title used in loadManageReviews()
@@ -248,14 +256,14 @@ app.post("/allReviews", async (req, res) =>{
 app.post("/addGame", async (req, res) =>{
     if(!(await requireAdmin(req, res))) return;
     var body = req.body || {};
-    var title = String(body.title || "").trim();
+    var title = (body.title || "").trim();
     if(title){
         var gameId = await getNextId('Games', 'gameId');
         await insertPromiseMany('Games', [{
             gameId: gameId,
             title: title,
-            genre: String(body.genre || "").trim(),
-            description: String(body.description || "").trim()
+            genre: (body.genre || "").trim(),
+            description: (body.description || "").trim()
         }], 'gameId');
     }
     res.sendFile(path.join(__dirname, "manageGames.html"));
@@ -264,14 +272,14 @@ app.post("/addGame", async (req, res) =>{
 app.post("/editGame", async (req, res) =>{
     if(!(await requireAdmin(req, res))) return;
     var body = req.body || {};
-    var title = String(body.title || "").trim();
+    var title = (body.title || "").trim();
     if(title){
         await updatePromise('Games', 
-            {gameId: Number(body.gameId)},
+            {gameId: parseInt(body.gameId)},
             {$set: {
                 title: title,
-                genre: String(body.genre || "").trim(),
-                description: String(body.description || "").trim()
+                genre: (body.genre || "").trim(),
+                description: (body.description || "").trim()
         }});
     }
     res.sendFile(path.join(__dirname, "manageGames.html"));
@@ -279,7 +287,7 @@ app.post("/editGame", async (req, res) =>{
 
 app.post("/deleteGame", async (req, res)=>{
     if(!(await requireAdmin(req, res))) return;
-    var gameId = Number((req.body || {}).gameId);
+    var gameId = parseInt((req.body || {}).gameId);
     await deletePromiseMany('Games', {gameId: gameId});
     await deletePromiseMany('Reviews', {gameId: gameId});
     res.sendFile(path.join(__dirname, "manageGames.html"));
@@ -290,7 +298,7 @@ app.post("/adminDeleteReview", async(req, res) =>{
     var body = req.body || {};
     await deletePromiseMany('Reviews', {
         username: body.user,
-        gameId: Number(body.gameId)
+        gameId: parseInt(body.gameId)
     });
     res.sendFile(path.join(__dirname, "manageReviews.html"));
 });
@@ -348,20 +356,6 @@ async function createCollectionPromise(){
     try{
         await client.connect()
         console.log('Connected to MongoDB');
-        var db = client.db('337ProjectDB')
-        var existing = (await db.listCollections().toArray()).map(c => c.name);
-        
-        for(var name of ['Users', 'Reviews', 'Games']){
-            if(!existing.includes(name)){
-                await db.createCollection(name);
-                console.log('Created collection:', name);
-            }else{
-                console.log('Already exists:', name);
-            }
-        }
-        await db.collection('Users').createIndex({username: 1}, {unique: true});
-        await db.collection('Games').createIndex({gameId: 1}, {unique: true});
-        await db.collection('Reviews').createIndex({revId: 1}, {unique: true});
     }catch(err){
         if(err!=null){
             console.log(err);
@@ -373,7 +367,10 @@ async function createCollectionPromise(){
     await insertPromiseMany('Users', [
         {'username':'tyrik', 'password':hashPassword('1234'), 'role':'admin', 'restricted':false},
         {'username':'tiffany', 'password':hashPassword('5678'), 'role':'admin', 'restricted':false},
-        {'username':'elle', 'password':hashPassword(''), 'role':'admin', 'restricted':false}
+        {'username':'ella', 'password':hashPassword('123'), 'role':'admin', 'restricted':false},
+        {'username':'testuser', 'password':hashPassword('user'), 'role':'user', 'restricted':false},
+        {'username':'testadmin', 'password':hashPassword('admin'), 'role':'admin', 'restricted':false},
+        {'username':'restricteduser', 'password':hashPassword('restricted'), 'role':'user', 'restricted':true}
     ], 'username');
     await insertPromiseMany('Games', [
         {'gameId':0,
@@ -385,12 +382,51 @@ async function createCollectionPromise(){
             'title':'Marvel Rivals',
             'genre':'Action, Hero-Shooter, Hot-Garbage',
             'description':
-            `Satan's newest level of hell.`}
+            `Satan's newest level of hell.`},
+        {'gameId':2,
+            'title':'Deadlock',
+            'genre':'Action, Hero-Shooter, MOBA',
+            'description':
+            `League of Legends but hero-shooter, still considered a red flag.`},
+        {'gameId':3,
+            'title':'Minecraft',
+            'genre':'Sandbox, Survival, Blocks',
+            'description':
+            `Punch trees, build a house, do whatever you want.`},
+        {'gameId':4,
+            'title':'Hello Kitty Island Adventure',
+            'genre':'Adventure, Cozy, Yay',
+            'description':
+            `Bake, fish, garden, fun yay.`}
     ], 'gameId');
     await insertPromiseMany('Reviews', [
         {'revId':0,'username':'tyrik', 'gameId':0, 'rating':5,
             'text':`Anyone who has never played this game have never
             experienced true happiness before.`},
+        {'revId':1,'username':'testuser', 'gameId':0, 'rating':4,
+            'text':`Awesome game, there's so much to do but I get lost.`},
+        {'revId':2,'username':'testadmin', 'gameId':0, 'rating':4,
+            'text':`Good game with friends, kinda confusing at the start.`},
+        {'revId':3,'username':'testuser', 'gameId':1, 'rating':2,
+            'text':`Rip off of Overwatch, terrible matchmaking, but Jeff the shark is cute so I'll give it a 2.`},
+        {'revId':4,'username':'restricteduser', 'gameId':1, 'rating':1,
+            'text':`Whoever plays divers please uninstall, never play this game ever. I highly do not
+            suggest for your own sanity and time. I don't even know what I'm writing at this point,
+            I'm just trying to make a longer review for testing purposes. Anyway, thank you for coming to my ted talk.`},
+        {'revId':5,'username':'testuser', 'gameId':2, 'rating':4,
+            'text':`Great game if my game wouldn't crash every other game.`},
+        {'revId':6,'username':'testadmin', 'gameId':2, 'rating':5,
+            'text':`Live, laugh, love this game! Please play this instead of league of legends, thank you.`},
+        {'revId':7,'username':'testadmin', 'gameId':3, 'rating':5,
+            'text':`Fun game, multiplayer is fun, so is doing your own world. Awesome, great, yay!`},
+        {'revId':8,'username':'testuser', 'gameId':4, 'rating':3,
+            'text':`Best game on the planet, no matter what. Actually, I've never played this game, but it's still cute though,
+            and yeah I don't know, but you should play the game.`},
+        {'revId':9,'username':'testadmin', 'gameId':4, 'rating':1,
+            'text':`Terrible game, I don't know who in their right mind would ever play this. It's a waste of time and money.
+            I wish I could get a refund.`},
+        {'revId':10,'username':'restricteduser', 'gameId':0, 'rating':3,
+            'text':`Really good game, I highly enjoy it, but I get lost in the sauce.`},
     ], 'revId');
 }
 
@@ -400,14 +436,18 @@ async function insertPromiseMany(collection, dataObjList, key){
     try{
         await client.connect();
         var coll = client.db('337ProjectDB').collection(collection);
-        var newKeys = dataObjList.map(obj => obj[key]);
-
-        //finds which of the added items already exist in the database
-        var found = await coll.find({[key]: {$in: newKeys}}).toArray();
-        var existingKeys = found.map(doc => doc[key]);
-
-        // finds and keeps only the new additions
-        var toInsert = dataObjList.filter(obj => !existingKeys.includes(obj[key]));
+        var toInsert = [];
+        for (var i = 0; i < dataObjList.length; i++) {
+            var search = {};
+            search[key] = dataObjList[i][key];
+            var existing = await coll.findOne(search);
+            if (existing == null) {
+                toInsert.push(dataObjList[i]);
+            }
+            else {
+                console.log('Already exists:', dataObjList[i][key]);
+            }
+        }
         if(toInsert.length === 0){
             console.log('Everything Already Inserted in', collection);
             return 0;
@@ -499,39 +539,30 @@ async function attachTitles(reviews){
     for(var i = 0; i < games.length; i++){
         title[games[i].gameId] = games[i].title;
     }
-    return reviews.map(r => ({
-        username: r.username,
-        gameId: r.gameId,
-        title: title[r.gameId] || "(deleted game)",
-        rating: r.rating,
-        text: r.text
-    }));
+    var result = [];
+    for (var i = 0; i < reviews.length; i++) {
+        var r = reviews[i];
+        result.push({username: r.username, gameId: r.gameId, title: title[r.gameId] || "(deleted game)", rating: r.rating, text: r.text});
+    }
+    return result;
 }
 
 //Makes up a new Id for certain collections by taking the highest value and adding 1
 async function getNextId(collection, idField){
-    var client = new MongoClient('mongodb://127.0.0.1:27017/') // Change for future reference
-    try{
-        await client.connect();
-        var last = await client.db('337ProjectDB').collection(collection).find().sort({[idField]: -1}).limit(1).toArray();
-        if(last.length === 0 || typeof last[0][idField] !== "number"){
-            return 0;
+    var list = await findPromiseMany(collection, {});
+    var newId = 0;
+    for (var i = 0; i < list.length; i++) {
+        if (list[i][idField] >= newId) {
+            newId = list[i][idField] + 1;
         }
-        return last[0][idField] + 1;
-    }catch(err){
-        if(err!=null){
-            console.log(err);
-        }
-        return 0;
-    }finally{
-        await client.close();
     }
+    return newId;
 }
 
 //Looks up username in the request body
 async function getRequestUser(req){
     try{
-        var username = String((req.body || {}).username || "").trim().toLowerCase();
+        var username = ((req.body || {}).username || "").trim().toLowerCase();
         if(!username){
             return null;
         }
@@ -578,15 +609,7 @@ function hashPassword(password){
 
 //Checks a typed password against the stored
 function verifyPassword(password, stored){
-    if(typeof stored !== "string"){
-        return false; //not a valid password
-    }
-    var storedBuffer = Buffer.from(stored, "hex");
-    var testBuffer = Buffer.from(hashPassword(password || ""), "hex")
-    if(storedBuffer.length !== testBuffer.length){
-        return false; //not a sha256 hash
-    }
-    return crypto.timingSafeEqual(storedBuffer, testBuffer);
+    return stored == hashPassword(password);
 }
 
 ///////// Running Server on Localhost
